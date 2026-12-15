@@ -1,0 +1,21 @@
+﻿PASS clean fail-closed guard; no Laravel bootstrap
+PHPUnit 11.5.42 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.2.12
+Configuration: C:\Users\97059\AutomataxAudit\phpunit.xml
+
+E                                                                   1 / 1 (100%)
+
+Time: 00:01.065, Memory: 44.00 MB
+
+There was 1 error:
+
+1) Tests\Feature\Audit\InertiaProfileValidationTest::test_app_006_profile_response_serializes_fields_unused_by_vue_and_is_owner_scoped
+JsonException: Syntax error
+
+C:\Users\97059\AutomataxAudit\tests\Feature\Audit\AuditValidationTestCase.php:86
+C:\Users\97059\AutomataxAudit\tests\Feature\Audit\InertiaProfileValidationTest.php:12
+
+ERRORS!
+Tests: 1, Assertions: 1, Errors: 1.
+

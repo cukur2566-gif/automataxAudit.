@@ -1,0 +1,28 @@
+{
+    "finding_id": "APP-009",
+    "test": "Tests\\Feature\\Audit\\SubmissionConsistencyValidationTest::test_app_009_controlled_storage_write_failure_leaves_submitted_row",
+    "fixture": "Synthetic valid upload request with a controlled fake-disk adapter throwing on its first write.",
+    "expected": "Failed storage persistence should not leave a row advertised as submitted, or should be compensated.",
+    "actual": {
+        "exception": "RuntimeException: Synthetic disk write failure",
+        "count_before": 0,
+        "count_after": 1,
+        "rows": [
+            {
+                "id": 1,
+                "status": "submitted",
+                "application_number": "TIN-2026-000001",
+                "photo_path": null,
+                "bank_statement_path": null,
+                "utility_bill_path": null
+            }
+        ],
+        "fake_disk_files": []
+    },
+    "assertions": [
+        "Controlled write failure occurs before a document path is persisted.",
+        "Application row remains with submitted status.",
+        "No files were written to fake storage."
+    ],
+    "classification": "Runtime failure injection; the controlled adapter represents a storage write exception at the real write boundary."
+}

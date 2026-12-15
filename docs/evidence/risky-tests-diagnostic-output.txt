@@ -1,0 +1,29 @@
+Task 4.2.1 risky-test diagnostic comparison
+Runtime: PHP 8.2.12, Laravel 12.34.0, PHPUnit 11.5.42
+Cases: tests/Unit/ExampleTest.php; tests/Feature/ExampleTest.php; tests/Feature/AuthenticationTest.php
+Both procedures used clean child environments, synthetic temporary .env.testing, APP_ENV=testing, DB_CONNECTION=sqlite, DB_DATABASE=:memory:, empty DB_URL, array cache/session/mail, sync queue, unique nonexistent APP_CONFIG_CACHE, and --do-not-cache-result. No MySQL or development credentials were available.
+
+Procedure A (existing app-booting PHPUnit guard):
+Unit Example — 1 test, 1 assertion, 0 failures, 0 errors, 0 risky, 0 skipped, exit 0.
+Feature Example — 1 test, 1 assertion, 0 failures, 0 errors, 1 risky, 0 skipped, exit 0.
+Authentication — 3 tests, 5 assertions, 0 failures, 0 errors, 3 risky, 0 skipped, exit 0.
+Each risky Feature test reported:
+“Test code or tested code removed error handlers other than its own”
+“Test code or tested code removed exception handlers other than its own”
+
+Procedure B (separate full Laravel verifier, then clean PHPUnit child with no Laravel bootstrap in its guard):
+All separate full-bootstrap verifier processes exited 0.
+Unit Example — 1 test, 1 assertion, 0 failures, 0 errors, 0 risky, 0 skipped, PHPUnit exit 0.
+Feature Example — 1 test, 1 assertion, 0 failures, 0 errors, 0 risky, 0 skipped, PHPUnit exit 0.
+Authentication — 3 tests, 5 assertions, 0 failures, 0 errors, 0 risky, 0 skipped, PHPUnit exit 0.
+No handler warning appeared.
+
+Procedure B full-suite result: verifier exit 0; 31 tests, 43 assertions, 0 failures, 0 errors, 0 risky, 4 skipped, PHPUnit exit 0; duration 6.091 seconds; peak memory 52.00 MB. Raw output is baseline-phpunit-output-verified.txt. Original baseline output was preserved.
+
+Relevant installed source:
+vendor/phpunit/phpunit/src/Framework/TestCase.php:1906-1969 snapshots error/exception handler stacks, detects removed handlers, emits risky status, and attempts restoration; lines 1978-2044 inspect stacks via probes.
+vendor/laravel/framework/src/Illuminate/Foundation/Bootstrap/HandleExceptions.php:41-53 installs Laravel handlers. Lines 331-352 drain global handler stacks during flush.
+vendor/laravel/framework/src/Illuminate/Foundation/Testing/TestCase.php:28-34 bootstraps an app for Feature tests; lines 52-55 refresh; 64-66 delegates teardown.
+vendor/laravel/framework/src/Illuminate/Foundation/Testing/Concerns/InteractsWithTestCaseLifecycle.php:87-105 creates the app at setup; 115-125 tears it down; 170-180 flushes exception state.
+tests/TestCase.php:1-10 has no custom lifecycle behavior.
+bootstrap/app.php configures routes/middleware/exceptions; bootstrap/providers.php lists AppServiceProvider, FortifyServiceProvider, JetstreamServiceProvider. Inspection found provider registration of actions, rate limits, Jetstream permissions and Vite prefetch; no provider opens a DB connection at boot.

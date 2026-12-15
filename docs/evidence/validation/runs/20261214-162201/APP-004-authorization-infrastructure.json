@@ -1,0 +1,73 @@
+{
+    "finding_id": "APP-004",
+    "test": "Tests\\Feature\\Audit\\AuthorizationInfrastructureValidationTest::test_app_004_resource_actions_fail_closed_for_owner_and_non_owner",
+    "fixture": "Synthetic draft owned by one taxpayer; separate taxpayer, guest, and admin-role user.",
+    "expected": "Owner may reach permitted draft actions; non-owner and wrong-role actors are denied; guest is redirected.",
+    "actual": {
+        "owner_and_non_owner_actions": {
+            "owner": {
+                "show": {
+                    "status": null,
+                    "exception": "Error: Call to undefined method App\\Http\\Controllers\\Taxpayer\\TinApplicationController::authorize()"
+                },
+                "edit": {
+                    "status": null,
+                    "exception": "Error: Call to undefined method App\\Http\\Controllers\\Taxpayer\\TinApplicationController::authorize()"
+                },
+                "update": {
+                    "status": null,
+                    "exception": "Error: Call to undefined method App\\Http\\Controllers\\Taxpayer\\TinApplicationController::authorize()"
+                },
+                "delete": {
+                    "status": null,
+                    "exception": "Error: Call to undefined method App\\Http\\Controllers\\Taxpayer\\TinApplicationController::authorize()"
+                }
+            },
+            "non-owner taxpayer": {
+                "show": {
+                    "status": null,
+                    "exception": "Error: Call to undefined method App\\Http\\Controllers\\Taxpayer\\TinApplicationController::authorize()"
+                },
+                "edit": {
+                    "status": null,
+                    "exception": "Error: Call to undefined method App\\Http\\Controllers\\Taxpayer\\TinApplicationController::authorize()"
+                },
+                "update": {
+                    "status": null,
+                    "exception": "Error: Call to undefined method App\\Http\\Controllers\\Taxpayer\\TinApplicationController::authorize()"
+                },
+                "delete": {
+                    "status": null,
+                    "exception": "Error: Call to undefined method App\\Http\\Controllers\\Taxpayer\\TinApplicationController::authorize()"
+                }
+            }
+        },
+        "guest_statuses": {
+            "show": 500,
+            "edit": 500,
+            "update": 500,
+            "delete": 500
+        },
+        "wrong_role_show_status": 403,
+        "state_before": {
+            "id": 1,
+            "user_id": 1,
+            "status": "draft",
+            "notes": null
+        },
+        "state_after": {
+            "id": 1,
+            "user_id": 1,
+            "status": "draft",
+            "notes": null
+        },
+        "authorize_method_available": false
+    },
+    "assertions": [
+        "Owner and non-owner resource actions throw the same undefined authorize() Error before access-control decisions.",
+        "Guest requests redirect to login.",
+        "Wrong-role request is forbidden.",
+        "No database state changed."
+    ],
+    "classification": "Authorization infrastructure failure confirmed; no unauthorized access demonstrated; fail-closed behavior observed."
+}

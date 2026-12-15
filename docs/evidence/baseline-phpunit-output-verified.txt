@@ -1,0 +1,32 @@
+Separate verifier (exit 0):
+PASS: separate full Laravel bootstrap isolation verifier
+
+PHPUnit output:
+PASS: process-local isolation guard (no Laravel bootstrap)
+PHPUnit 11.5.42 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.2.12
+Configuration: C:\Users\97059\AutomataxAudit\phpunit.xml
+
+.S....S..S.............S.......                                   31 / 31 (100%)
+
+Time: 00:06.091, Memory: 52.00 MB
+
+There were 4 skipped tests:
+
+1) Tests\Feature\ApiTokenPermissionsTest::test_api_token_permissions_can_be_updated
+API support is not enabled.
+
+2) Tests\Feature\CreateApiTokenTest::test_api_tokens_can_be_created
+API support is not enabled.
+
+3) Tests\Feature\DeleteApiTokenTest::test_api_tokens_can_be_deleted
+API support is not enabled.
+
+4) Tests\Feature\RegistrationTest::test_registration_screen_cannot_be_rendered_if_support_is_disabled
+Registration support is enabled.
+
+OK, but some tests were skipped!
+Tests: 31, Assertions: 43, Skipped: 4.
+
+PHPUnit exit code: 0

@@ -1,0 +1,32 @@
+{
+    "finding_id": "APP-009",
+    "test": "Tests\\Feature\\Audit\\SubmissionConsistencyValidationTest::test_app_009_controlled_database_failure_after_file_write_leaves_orphan_files",
+    "fixture": "Synthetic valid uploads; Eloquent update event throws while document paths are being persisted after file writes.",
+    "expected": "Database persistence failure after file writes should be compensated or leave no orphan file/incomplete submitted row.",
+    "actual": {
+        "exception": "RuntimeException: Synthetic database update failure after file writes",
+        "count_before": 0,
+        "count_after": 1,
+        "rows": [
+            {
+                "id": 1,
+                "status": "submitted",
+                "application_number": "TIN-2026-000001",
+                "photo_path": null,
+                "bank_statement_path": null,
+                "utility_bill_path": null
+            }
+        ],
+        "fake_disk_files": [
+            "tin-applications/1/QiLtiPiDQt7bjeE2BN0QGH4ydhp9KIiQDsB0uJXJ.jpg",
+            "tin-applications/1/Xt4lF9SzYwsQDAwOAWqjY9WPtT4FBlgEfxWAJ0DQ.pdf",
+            "tin-applications/1/guAv30raRh9gGT6KciIbPoVxkWgNhD3a0dezsZfw.pdf"
+        ]
+    },
+    "assertions": [
+        "Submitted row persists from prior saves.",
+        "Document-path update fails.",
+        "Fake storage contains files without corresponding persisted paths."
+    ],
+    "classification": "Controlled database event failure injected after successful fake storage writes at persistence boundary."
+}

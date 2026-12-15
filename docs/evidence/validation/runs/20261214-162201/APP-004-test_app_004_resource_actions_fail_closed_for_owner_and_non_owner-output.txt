@@ -1,0 +1,33 @@
+﻿PASS clean fail-closed guard; no Laravel bootstrap
+PHPUnit 11.5.42 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.2.12
+Configuration: C:\Users\97059\AutomataxAudit\phpunit.xml
+
+F                                                                   1 / 1 (100%)
+
+Time: 00:04.327, Memory: 44.00 MB
+
+There was 1 failure:
+
+1) Tests\Feature\Audit\AuthorizationInfrastructureValidationTest::test_app_004_resource_actions_fail_closed_for_owner_and_non_owner
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+ Array &0 [
+-    'show' => 302,
+-    'edit' => 302,
+-    'update' => 302,
+-    'delete' => 302,
++    'show' => 500,
++    'edit' => 500,
++    'update' => 500,
++    'delete' => 500,
+ ]
+
+C:\Users\97059\AutomataxAudit\tests\Feature\Audit\AuthorizationInfrastructureValidationTest.php:66
+
+FAILURES!
+Tests: 1, Assertions: 9, Failures: 1.
+

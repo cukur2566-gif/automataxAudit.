@@ -1,0 +1,20 @@
+﻿PASS clean fail-closed guard; no Laravel bootstrap
+PHPUnit 11.5.42 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.2.12
+Configuration: C:\Users\97059\AutomataxAudit\phpunit.xml
+
+F                                                                   1 / 1 (100%)
+
+Time: 00:01.075, Memory: 44.00 MB
+
+There was 1 failure:
+
+1) Tests\Feature\Audit\TinLifecycleValidationTest::test_app_010_get_create_persists_one_draft_and_repeated_get_is_idempotent_in_count
+Failed asserting that 500 is identical to 200.
+
+C:\Users\97059\AutomataxAudit\tests\Feature\Audit\TinLifecycleValidationTest.php:68
+
+FAILURES!
+Tests: 1, Assertions: 6, Failures: 1.
+

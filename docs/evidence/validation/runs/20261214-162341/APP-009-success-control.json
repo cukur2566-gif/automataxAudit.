@@ -1,0 +1,26 @@
+{
+    "finding_id": "APP-009",
+    "test": "Tests\\Feature\\Audit\\SubmissionConsistencyValidationTest::test_app_009_successful_submission_control_persists_paths_and_files",
+    "fixture": "Same synthetic valid submission shape, fake storage, no injected failure.",
+    "expected": "Successful request persists a submitted row and corresponding file paths/files.",
+    "actual": {
+        "response_status": 302,
+        "application": {
+            "id": 1,
+            "status": "submitted",
+            "photo_path": "tin-applications/1/DyKxsIWSq17AlHCwYZGw7VGMTd8Kc5aQn1LzCRVf.jpg",
+            "bank_statement_path": "tin-applications/1/A78xuR0h55dNVEfJibIfE2J2QbODXgCQPgUIh3pX.pdf",
+            "utility_bill_path": "tin-applications/1/4jbSP09lKBEJq2BeNXVZKxtE7mhU7gegmtPXzLIS.pdf"
+        },
+        "fake_disk_files": [
+            "tin-applications/1/4jbSP09lKBEJq2BeNXVZKxtE7mhU7gegmtPXzLIS.pdf",
+            "tin-applications/1/A78xuR0h55dNVEfJibIfE2J2QbODXgCQPgUIh3pX.pdf",
+            "tin-applications/1/DyKxsIWSq17AlHCwYZGw7VGMTd8Kc5aQn1LzCRVf.jpg"
+        ]
+    },
+    "assertions": [
+        "Request redirects successfully.",
+        "Three required file paths are persisted and three files exist."
+    ],
+    "classification": "Successful control."
+}

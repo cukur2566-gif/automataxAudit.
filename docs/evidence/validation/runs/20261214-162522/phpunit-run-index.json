@@ -1,0 +1,22 @@
+﻿[
+    {
+        "test":  "test_app_007_unbounded_listing_returns_10_100_and_500_owned_rows",
+        "exit":  1,
+        "finding":  "APP-007"
+    },
+    {
+        "test":  "test_app_010_get_create_persists_one_draft_and_repeated_get_is_idempotent_in_count",
+        "exit":  1,
+        "finding":  "APP-010"
+    },
+    {
+        "test":  "test_app_013_missing_nid_error_is_present_in_server_props_but_not_declared_or_rendered_in_vue",
+        "exit":  1,
+        "finding":  "APP-013"
+    },
+    {
+        "test":  "test_app_006_profile_response_serializes_fields_unused_by_vue_and_is_owner_scoped",
+        "exit":  1,
+        "finding":  "APP-006"
+    }
+]

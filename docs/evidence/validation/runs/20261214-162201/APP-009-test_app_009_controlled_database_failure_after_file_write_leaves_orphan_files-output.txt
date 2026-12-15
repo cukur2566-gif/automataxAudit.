@@ -1,0 +1,24 @@
+﻿PASS clean fail-closed guard; no Laravel bootstrap
+PHPUnit 11.5.42 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.2.12
+Configuration: C:\Users\97059\AutomataxAudit\phpunit.xml
+
+E                                                                   1 / 1 (100%)
+
+Time: 00:00.952, Memory: 42.00 MB
+
+There was 1 error:
+
+1) Tests\Feature\Audit\SubmissionConsistencyValidationTest::test_app_009_controlled_database_failure_after_file_write_leaves_orphan_files
+TypeError: stream_get_meta_data(): Argument #1 ($stream) must be of type resource, bool given
+
+C:\Users\97059\AutomataxAudit\vendor\laravel\framework\src\Illuminate\Http\Testing\File.php:144
+C:\Users\97059\AutomataxAudit\vendor\laravel\framework\src\Illuminate\Http\Testing\File.php:49
+C:\Users\97059\AutomataxAudit\vendor\laravel\framework\src\Illuminate\Http\Testing\FileFactory.php:23
+C:\Users\97059\AutomataxAudit\tests\Feature\Audit\AuditValidationTestCase.php:62
+C:\Users\97059\AutomataxAudit\tests\Feature\Audit\SubmissionConsistencyValidationTest.php:64
+
+ERRORS!
+Tests: 1, Assertions: 0, Errors: 1.
+

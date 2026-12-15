@@ -1,0 +1,12 @@
+﻿PASS clean fail-closed guard; no Laravel bootstrap
+PHPUnit 11.5.42 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.2.12
+Configuration: C:\Users\97059\AutomataxAudit\phpunit.xml
+
+.                                                                   1 / 1 (100%)
+
+Time: 00:01.209, Memory: 42.00 MB
+
+OK (1 test, 12 assertions)
+

@@ -1,0 +1,32 @@
+{
+    "finding_id": "APP-009",
+    "test": "Tests\\Feature\\Audit\\SubmissionConsistencyValidationTest::test_app_009_controlled_database_failure_after_file_write_leaves_orphan_files",
+    "fixture": "Synthetic valid uploads; a SQLite trigger in the isolated in-memory test database aborts the UPDATE that persists document paths after file writes.",
+    "expected": "Database persistence failure after file writes should be compensated or leave no orphan file/incomplete submitted row.",
+    "actual": {
+        "exception": "Illuminate\\Database\\QueryException: SQLSTATE[23000]: Integrity constraint violation: 19 synthetic database write failure (Connection: sqlite, SQL: update \"tin_applications\" set \"photo_path\" = tin-applications/1/bpVHOM2sUSWSunvUkjPTy6N8YtunibsDvmFTI08m.jpg, \"bank_statement_path\" = tin-applications/1/mv0emw1OVGCmkLOwBuT4qggE8MATQMc6dA28Tuyi.pdf, \"utility_bill_path\" = tin-applications/1/2cv4aHutZmciJePi2uQA39fKYKrDd2sFdH01PYP3.pdf, \"circle\" = Synthetic Circle, \"zone\" = Synthetic Zone, \"assessment_year\" = 2025-2026, \"income\" = 12345.67, \"source_of_income\" = Synthetic employment, \"has_business\" = 0, \"notes\" = Synthetic application for isolated validation., \"updated_at\" = 2026-12-14 14:29:53 where \"id\" = 1)",
+        "count_before": 0,
+        "count_after": 1,
+        "rows": [
+            {
+                "id": 1,
+                "status": "submitted",
+                "application_number": "TIN-2026-000001",
+                "photo_path": null,
+                "bank_statement_path": null,
+                "utility_bill_path": null
+            }
+        ],
+        "fake_disk_files": [
+            "tin-applications/1/2cv4aHutZmciJePi2uQA39fKYKrDd2sFdH01PYP3.pdf",
+            "tin-applications/1/bpVHOM2sUSWSunvUkjPTy6N8YtunibsDvmFTI08m.jpg",
+            "tin-applications/1/mv0emw1OVGCmkLOwBuT4qggE8MATQMc6dA28Tuyi.pdf"
+        ]
+    },
+    "assertions": [
+        "Submitted row persists from prior saves.",
+        "Document-path update fails.",
+        "Fake storage contains files without corresponding persisted paths."
+    ],
+    "classification": "Actual SQLite database write failure from a test-only trigger after successful fake storage writes; not a mocked database failure."
+}
