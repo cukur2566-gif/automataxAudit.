@@ -59,7 +59,7 @@ class InertiaProfileValidationTest extends AuditValidationTestCase
         $this->assertNotSame($owner->id, $other->id);
     }
 
-    public function test_app_013_missing_nid_error_is_present_in_server_props_but_not_declared_or_rendered_in_vue(): void
+    public function test_app_013_missing_nid_guidance_is_exposed_and_valid_nid_still_reaches_create(): void
     {
         [$missingNid] = $this->taxpayer(false);
         [$withNid] = $this->taxpayer(true);
@@ -70,20 +70,24 @@ class InertiaProfileValidationTest extends AuditValidationTestCase
         $vue = file_get_contents(base_path('resources/js/Pages/Dashboard/Taxpayer/Index.vue'));
         $declaresErrorProp = (bool) preg_match('/defineProps\s*\([^)]*\berror\b/s', $vue);
         $rendersError = (bool) preg_match('/v-if\s*=\s*["\']error["\']|\{\{\s*error\s*\}\}/', $vue);
+        $accessibleAlert = str_contains($vue, 'role="alert"');
+        $profileLink = str_contains($vue, "route('taxpayer.profile.show')") && str_contains($vue, 'Update your taxpayer profile');
 
         $this->auditRecord('APP-013-missing-nid-feedback.json', [
             'finding_id' => 'APP-013', 'test' => __METHOD__,
             'fixture' => 'One synthetic taxpayer without NID and one synthetic taxpayer with NID.',
             'expected' => 'Missing-NID explanation should be surfaced to the taxpayer; valid NID reaches the create form.',
-            'actual' => ['missing_nid' => ['status' => $missingResponse->getStatusCode(), 'component' => $missingPage['component'] ?? null, 'error_prop' => $missingPage['props']['error'] ?? null], 'with_nid' => ['status' => $validResponse->getStatusCode(), 'component' => $validPage['component'] ?? null], 'vue_declares_error_prop' => $declaresErrorProp, 'vue_renders_error_prop' => $rendersError, 'browser_verification' => 'Not performed; no browser verification was available in this isolated test procedure.'],
-            'assertions' => ['Server includes the missing-NID error prop.', 'Missing-NID route renders dashboard page.', 'Dashboard Vue declares/renders no error prop.', 'Valid NID renders TIN create page.'],
-            'classification' => 'Server prop behavior confirmed; user-visible browser rendering not directly verified.',
+            'actual' => ['missing_nid' => ['status' => $missingResponse->getStatusCode(), 'component' => $missingPage['component'] ?? null, 'error_prop' => $missingPage['props']['error'] ?? null], 'with_nid' => ['status' => $validResponse->getStatusCode(), 'component' => $validPage['component'] ?? null], 'vue_declares_error_prop' => $declaresErrorProp, 'vue_renders_error_prop' => $rendersError, 'accessible_alert' => $accessibleAlert, 'profile_update_link' => $profileLink, 'browser_verification' => 'Not performed.'],
+            'assertions' => ['Server includes the missing-NID error prop.', 'Dashboard declares and renders the optional prop in an accessible alert.', 'Alert links to the taxpayer profile route.', 'Valid NID renders TIN create page.'],
+            'classification' => 'Server and source-contract regression confirmed; browser rendering not measured.',
         ]);
 
         $this->assertSame('Dashboard/Taxpayer/Index', $missingPage['component']);
         $this->assertStringContainsString('NID is required', $missingPage['props']['error']);
-        $this->assertFalse($declaresErrorProp);
-        $this->assertFalse($rendersError);
+        $this->assertTrue($declaresErrorProp);
+        $this->assertTrue($rendersError);
+        $this->assertTrue($accessibleAlert);
+        $this->assertTrue($profileLink);
         $this->assertSame('Dashboard/Taxpayer/TinApplications/Create', $validPage['component']);
     }
 }

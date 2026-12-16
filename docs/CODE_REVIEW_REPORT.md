@@ -152,3 +152,7 @@ All measurements are **Not Measured**. For each issue, the baseline test must be
 - The report cannot determine whether absent routes/pages are deliberately incomplete product scope, whether production has additional externally registered routes, or whether a deployment layer supplies behavior not present in these source definitions.
 - User-reported dashboard behavior was not reproduced; source analysis establishes only the route mapping and missing-NID response contract.
 - No Phase 2 validation or Phase 3 improvements were started. All recommendations await approval.
+
+## APP-013 implementation update
+
+The approved APP-013 fix adds the existing missing-NID message to the taxpayer dashboard in an accessible alert with a link to the named taxpayer profile route. Focused isolated PHPUnit verification passed (3 tests, 26 assertions; exit 0); the NID-present request still returns the TIN Create component. The test checks source-level alert/link structure and server props. Browser-visible rendering remains **Not Measured**. See `docs/evidence/improvements/APP-013/runs/20261216/focused/`.

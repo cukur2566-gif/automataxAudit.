@@ -3,7 +3,7 @@ import { router, Link } from "@inertiajs/vue3";
 import Navbar from "@/Pages/Partials/Navbar.vue";
 import Footer from "@/Pages/Partials/Footer.vue";
 
-defineProps({ user: Object });
+defineProps({ user: Object, error: { type: String, default: null } });
 
 const logout = () => router.post("/logout");
 
@@ -53,6 +53,14 @@ const icons = {
                         v-html="icons.logout"
                     />
                 </div>
+            </div>
+
+            <div v-if="error" role="alert" class="mb-8 rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-950">
+                <p class="font-semibold">TIN application unavailable</p>
+                <p class="mt-1">{{ error }}</p>
+                <Link :href="route('taxpayer.profile.show')" class="mt-3 inline-block font-medium underline underline-offset-2">
+                    Update your taxpayer profile
+                </Link>
             </div>
 
             <!-- Quick actions -->

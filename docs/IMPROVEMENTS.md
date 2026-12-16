@@ -30,6 +30,14 @@ The additional SELECT is the owner-wide submitted-existence check; the paginator
 
 APP-013 remains pending.
 
+## APP-013 — Missing-NID dashboard guidance
+
+**Status:** Implemented and focused-tested. The taxpayer dashboard now accepts the optional existing `error` prop and renders it in a `role="alert"` region with a link to `taxpayer.profile.show`. The with-NID path remains unchanged.
+
+Focused isolated SQLite verification passed: **3 tests, 26 assertions, zero failures/errors/risky/skipped; exit 0**. No-NID returned HTTP 200 and the Dashboard component with the NID message; source-contract assertions found the accessible alert and profile link. With-NID returned HTTP 200 and the TIN Create component. Browser rendering was not performed, so visible behavior in a browser is not claimed.
+
+Evidence: [`APP-013 focused run`](evidence/improvements/APP-013/runs/20261216/focused/), including scenario JSON and runner outputs.
+
 ## APP-006 — Page-specific taxpayer profile projections
 
 **Status:** Implemented and focused-tested.

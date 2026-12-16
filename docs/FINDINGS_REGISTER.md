@@ -273,6 +273,12 @@ APP-006 remains **Confirmed, Low** for over-serialization; no cross-user disclos
 
 Evidence: `docs/evidence/improvements/APP-006/runs/20261216/focused-final/` (raw measurements, isolation verification, PHPUnit output, and exit codes). Historical Task 4.4 evidence is preserved.
 
+## Task 5.2.3 remediation update — APP-013
+
+APP-013 remains **Confirmed, Low** as historically classified. The taxpayer dashboard now declares and conditionally renders its existing missing-NID `error` prop inside an accessible `role="alert"` region with a profile-update link. Focused isolated verification passed: 3 tests, 26 assertions, zero failures/errors/risky/skipped; exit 0. The missing-NID response remained HTTP 200 / Dashboard with guidance; the valid-NID response remained HTTP 200 / TIN Create. The test verified the Vue source contract, not browser rendering; browser verification remains **Not Measured**.
+
+Evidence: `docs/evidence/improvements/APP-013/runs/20261216/focused/`. The original validation record remains unchanged.
+
 ## Sources
 
 - Original reports: docs/SECURITY_REPORT.md, docs/PERFORMANCE_REPORT.md, docs/DATABASE_REPORT.md, docs/CODE_REVIEW_REPORT.md, docs/TESTING_REPORT.md.

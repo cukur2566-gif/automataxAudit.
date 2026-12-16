@@ -1,0 +1,29 @@
+{
+    "finding_id": "APP-013",
+    "test": "Tests\\Feature\\Audit\\InertiaProfileValidationTest::test_app_013_missing_nid_guidance_is_exposed_and_valid_nid_still_reaches_create",
+    "fixture": "One synthetic taxpayer without NID and one synthetic taxpayer with NID.",
+    "expected": "Missing-NID explanation should be surfaced to the taxpayer; valid NID reaches the create form.",
+    "actual": {
+        "missing_nid": {
+            "status": 200,
+            "component": "Dashboard/Taxpayer/Index",
+            "error_prop": "Update your profile first. NID is required for TIN application."
+        },
+        "with_nid": {
+            "status": 200,
+            "component": "Dashboard/Taxpayer/TinApplications/Create"
+        },
+        "vue_declares_error_prop": true,
+        "vue_renders_error_prop": true,
+        "accessible_alert": true,
+        "profile_update_link": true,
+        "browser_verification": "Not performed."
+    },
+    "assertions": [
+        "Server includes the missing-NID error prop.",
+        "Dashboard declares and renders the optional prop in an accessible alert.",
+        "Alert links to the taxpayer profile route.",
+        "Valid NID renders TIN create page."
+    ],
+    "classification": "Server and source-contract regression confirmed; browser rendering not measured."
+}
