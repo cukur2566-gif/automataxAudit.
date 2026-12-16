@@ -1,0 +1,10 @@
+PASS: testing environment
+PASS: default connection is sqlite
+PASS: sqlite driver/database are isolated memory
+PASS: sqlite URL and DB_URL are empty
+PASS: configuration cache is disabled and override absent
+PASS: synthetic APP_KEY is valid
+PASS: array cache/session/mail and sync queue
+PASS: storage and public disk root are task-local
+PASS: compiled views are task-local
+PASS: PHP temp, TEMP, and TMP are task-local

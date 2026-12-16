@@ -47,6 +47,51 @@ class SubmissionConsistencyValidationTest extends AuditValidationTestCase
         }
     }
 
+    public function test_duplicate_submission_is_rejected_and_new_uploads_are_compensated(): void
+    {
+        $disk = Storage::fake('public');
+        [$user, $profile] = $this->taxpayer();
+        $existing = TinApplication::create([
+            'user_id' => $user->id,
+            'taxpayer_profile_id' => $profile->id,
+            'application_number' => 'AUDIT-EXISTING-'.$user->id,
+            'status' => 'submitted',
+        ]);
+
+        $response = $this->actingAs($user)->post(route('taxpayer.tin-applications.store'), $this->validApplicationPayload());
+
+        $response->assertRedirect(route('taxpayer.tin-applications.index'))
+            ->assertSessionHas('error', 'You have already submitted a TIN application. You can only apply once.');
+        $this->assertSame(1, TinApplication::where('user_id', $user->id)->where('status', 'submitted')->count());
+        $this->assertSame($existing->id, TinApplication::where('user_id', $user->id)->sole()->id);
+        $this->assertSame([], $disk->allFiles());
+        $this->recordScenario('duplicate-submission-rejected', [
+            'submitted_rows' => 1,
+            'response_status' => $response->getStatusCode(),
+            'new_uploads_after_compensation' => count($disk->allFiles()),
+        ]);
+    }
+
+    public function test_different_taxpayers_can_submit_independently(): void
+    {
+        Storage::fake('public');
+        [$first] = $this->taxpayer();
+        [$second] = $this->taxpayer();
+
+        $firstResponse = $this->actingAs($first)->post(route('taxpayer.tin-applications.store'), $this->validApplicationPayload());
+        $secondResponse = $this->actingAs($second)->post(route('taxpayer.tin-applications.store'), $this->validApplicationPayload());
+
+        $firstResponse->assertRedirect(route('taxpayer.tin-applications.index'));
+        $secondResponse->assertRedirect(route('taxpayer.tin-applications.index'));
+        $this->assertSame(1, TinApplication::where('user_id', $first->id)->where('status', 'submitted')->count());
+        $this->assertSame(1, TinApplication::where('user_id', $second->id)->where('status', 'submitted')->count());
+        $this->recordScenario('different-taxpayers-submit', [
+            'first_taxpayer_submitted_rows' => 1,
+            'second_taxpayer_submitted_rows' => 1,
+            'response_statuses' => [$firstResponse->getStatusCode(), $secondResponse->getStatusCode()],
+        ]);
+    }
+
     public function test_storage_exception_before_first_upload_leaves_no_row_or_file(): void
     {
         [$user] = $this->taxpayer();

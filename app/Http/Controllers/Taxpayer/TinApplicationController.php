@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Taxpayer;
 use App\Http\Controllers\Controller;
 use App\Models\TinApplication;
 use App\Models\TaxpayerProfile;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -160,9 +161,17 @@ class TinApplicationController extends Controller
         $transactionLevel = $connection->transactionLevel();
         $pdoWasInTransaction = $connection->getPdo()->inTransaction();
         $transactionCallbackCompleted = false;
+        $duplicateSubmission = false;
 
         try {
-            DB::transaction(function () use ($request, $profile, $data, $fileInputs, $storedPaths, &$transactionCallbackCompleted): void {
+            DB::transaction(function () use ($request, $profile, $data, $fileInputs, $storedPaths, &$transactionCallbackCompleted, &$duplicateSubmission): void {
+                User::query()->whereKey($request->user()->id)->lockForUpdate()->firstOrFail();
+
+                if (TinApplication::query()->where('user_id', $request->user()->id)->where('status', 'submitted')->exists()) {
+                    $duplicateSubmission = true;
+                    throw new \RuntimeException('A submitted TIN application already exists.');
+                }
+
                 foreach ($fileInputs as $input) {
                     unset($data[$input]);
                 }
@@ -217,6 +226,11 @@ class TinApplicationController extends Controller
                 'outcome' => $outcome,
                 'cleanup_succeeded' => $cleanupSucceeded,
             ]);
+
+            if ($duplicateSubmission && $outcome === 'rolled_back') {
+                return redirect()->route('taxpayer.tin-applications.index')
+                    ->with('error', 'You have already submitted a TIN application. You can only apply once.');
+            }
 
             $message = $outcome === 'rolled_back'
                 ? 'Your application could not be submitted. Please try again.'
