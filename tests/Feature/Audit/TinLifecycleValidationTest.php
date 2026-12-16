@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Storage;
 
 class TinLifecycleValidationTest extends AuditValidationTestCase
 {
-    public function test_app_001_accepts_two_sequential_submissions_for_one_taxpayer(): void
+    public function test_app_001_rejects_duplicate_sequential_submission_and_allows_another_taxpayer(): void
     {
         Storage::fake('public');
         [$owner] = $this->taxpayer();
@@ -16,8 +16,12 @@ class TinLifecycleValidationTest extends AuditValidationTestCase
 
         $first = $this->actingAs($owner)->post(route('taxpayer.tin-applications.store'), $this->validApplicationPayload());
         $afterFirst = TinApplication::count();
+        $filesAfterFirst = Storage::disk('public')->allFiles();
         $second = $this->actingAs($owner)->post(route('taxpayer.tin-applications.store'), $this->validApplicationPayload());
+        $second->assertRedirect(route('taxpayer.tin-applications.index'))
+            ->assertSessionHas('error', 'You have already submitted a TIN application. You can only apply once.');
         $afterSecond = TinApplication::count();
+        $this->assertSame($filesAfterFirst, Storage::disk('public')->allFiles());
         $differentTaxpayer = $this->actingAs($other)->post(route('taxpayer.tin-applications.store'), $this->validApplicationPayload());
         $rows = TinApplication::where('user_id', $owner->id)->orderBy('id')->get(['id', 'user_id', 'status', 'application_number']);
 
@@ -27,17 +31,16 @@ class TinLifecycleValidationTest extends AuditValidationTestCase
             'fixture' => 'Two synthetic taxpayers with valid NIDs; two sequential valid POST submissions by owner, then one by a different taxpayer.',
             'expected' => 'At most one submitted application for each taxpayer.',
             'actual' => ['first_status' => $first->getStatusCode(), 'second_status' => $second->getStatusCode(), 'other_taxpayer_status' => $differentTaxpayer->getStatusCode(), 'count_before' => $before, 'count_after_first' => $afterFirst, 'count_after_second' => $afterSecond, 'owner_rows' => $rows->toArray(), 'other_rows' => TinApplication::where('user_id', $other->id)->count()],
-            'assertions' => ['Both valid submissions redirect successfully.', 'Owner has two submitted rows after two sequential requests.', 'Different taxpayer has one submitted row.'],
-            'classification' => 'Characterization: expected invariant violated by application behavior.',
+            'assertions' => ['First owner submission succeeds.', 'Duplicate owner submission is rejected and compensated.', 'Different taxpayer can submit independently.'],
+            'classification' => 'Corrected behavior regression for the one-submitted-application invariant.',
         ]);
 
         $first->assertRedirect(route('taxpayer.tin-applications.index'));
-        $second->assertRedirect(route('taxpayer.tin-applications.index'));
         $differentTaxpayer->assertRedirect(route('taxpayer.tin-applications.index'));
         $this->assertSame(0, $before);
         $this->assertSame(1, $afterFirst);
-        $this->assertSame($afterFirst + 1, $afterSecond);
-        $this->assertSame(2, $rows->where('status', 'submitted')->count());
+        $this->assertSame($afterFirst, $afterSecond);
+        $this->assertSame(1, $rows->where('status', 'submitted')->count());
         $this->assertSame(1, TinApplication::where('user_id', $other->id)->where('status', 'submitted')->count());
     }
 

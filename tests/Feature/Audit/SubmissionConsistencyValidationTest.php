@@ -229,6 +229,7 @@ class SubmissionConsistencyValidationTest extends AuditValidationTestCase
             route('taxpayer.tin-applications.store'),
             $this->validApplicationPayload()
         );
+        Event::forget(TransactionCommitted::class);
 
         $response->assertStatus(500)
             ->assertDontSee('TIN application submitted successfully.')
