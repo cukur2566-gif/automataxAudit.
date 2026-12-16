@@ -23,12 +23,12 @@ class TinApplicationController extends Controller
      */
     public function index(Request $request)
     {
-        $applications = TinApplication::where('user_id', $request->user()->id)
-            ->with('taxpayerProfile')
-            ->orderBy('created_at', 'desc')
-            ->get();
-
-        $hasSubmitted = $applications->contains('status', 'submitted');
+        $query = TinApplication::where('user_id', $request->user()->id);
+        $hasSubmitted = (clone $query)->where('status', 'submitted')->exists();
+        $applications = $query->select([
+            'id', 'user_id', 'taxpayer_profile_id', 'application_number', 'status',
+            'created_at', 'submitted_at', 'notes', 'circle', 'zone', 'assessment_year', 'income',
+        ])->orderByDesc('created_at')->orderByDesc('id')->paginate(15)->withQueryString();
 
         return Inertia::render('Dashboard/Taxpayer/TinApplications/Index', [
             'applications' => $applications,

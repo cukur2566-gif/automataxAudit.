@@ -261,6 +261,12 @@ APP-009 remains **Confirmed, Medium** as the historical finding classification. 
 
 Evidence: `docs/evidence/improvements/APP-009/implementation.md`, `before-after.md`, `regression-results.md`, `final-review.md`, and raw/structured runs under `docs/evidence/improvements/APP-009/runs/`. Historical baseline evidence and the original characterization source in commit `88e7c03` remain unchanged. No other finding was implemented.
 
+## Task 5.2.1 remediation update — APP-007
+
+APP-007 remains **Confirmed, Medium** as historically classified. The owner-scoped index now paginates at 15, selects only page fields, orders by `created_at DESC, id DESC`, removes the unused profile eager load, and preserves owner-wide `hasSubmitted`. Focused isolated verification passed (1 test, 35 assertions; zero failures/errors/risky/skipped; exit 0). Before/after payload bytes at 10/100/500 owner records were 17,786/169,079/842,279 and 3,948/5,870/6,450. Page-one returned 10/15/15 rows, with 0/15/15 on page two. SELECT counts were 2 before and 3 after; the additional query is the explicit submitted-existence check. These synthetic SQLite measurements make no MySQL or timing-performance claim.
+
+Evidence: `docs/evidence/improvements/APP-007/runs/20261216/focused-final/APP-007-listing-measurements.json` and adjacent isolation/PHPUnit outputs. Historical Task 4.4 evidence remains unchanged.
+
 ## Sources
 
 - Original reports: docs/SECURITY_REPORT.md, docs/PERFORMANCE_REPORT.md, docs/DATABASE_REPORT.md, docs/CODE_REVIEW_REPORT.md, docs/TESTING_REPORT.md.

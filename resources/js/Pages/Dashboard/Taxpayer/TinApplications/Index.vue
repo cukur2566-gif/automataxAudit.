@@ -4,7 +4,7 @@ import Navbar from "@/Pages/Partials/Navbar.vue";
 import Footer from "@/Pages/Partials/Footer.vue";
 
 defineProps({
-    applications: Array,
+    applications: Object,
     hasSubmitted: Boolean,
 });
 </script>
@@ -51,7 +51,7 @@ defineProps({
         <!-- Application List / Empty State -->
         <div class="bg-white border border-gray-100 rounded-2xl shadow-sm p-6">
             <!-- Empty State -->
-            <div v-if="applications.length === 0" class="text-center py-20">
+            <div v-if="applications.data.length === 0" class="text-center py-20">
                 <svg
                     class="mx-auto h-16 w-16 text-gray-300"
                     fill="none"
@@ -99,7 +99,7 @@ defineProps({
             <!-- Applications List -->
             <div v-else class="grid md:grid-cols-2 gap-6">
                 <div
-                    v-for="application in applications"
+                    v-for="application in applications.data"
                     :key="application.id"
                     class="border border-gray-200 rounded-xl p-5 shadow-sm hover:shadow-md transition-all duration-200"
                 >
@@ -195,6 +195,18 @@ defineProps({
                     </div>
                 </div>
             </div>
+
+            <nav v-if="applications.last_page > 1" class="mt-8 flex flex-wrap justify-center gap-2" aria-label="Application pages">
+                <Link
+                    v-for="link in applications.links"
+                    :key="link.label"
+                    :href="link.url || '#'"
+                    :aria-current="link.active ? 'page' : undefined"
+                    :aria-disabled="!link.url"
+                    :class="['rounded border px-3 py-2 text-sm', link.active ? 'bg-indigo-600 text-white' : 'bg-white text-gray-700', !link.url ? 'pointer-events-none opacity-50' : '']"
+                    v-html="link.label"
+                />
+            </nav>
         </div>
     </div>
 
