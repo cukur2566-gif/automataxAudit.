@@ -267,6 +267,12 @@ APP-007 remains **Confirmed, Medium** as historically classified. The owner-scop
 
 Evidence: `docs/evidence/improvements/APP-007/runs/20261216/focused-final/APP-007-listing-measurements.json` and adjacent isolation/PHPUnit outputs. Historical Task 4.4 evidence remains unchanged.
 
+## Task 5.2.2 remediation update — APP-006
+
+APP-006 remains **Confirmed, Low** for over-serialization; no cross-user disclosure was demonstrated. Profile now returns the 15 page form fields (baseline 34); its JSON dropped from 1,077 to 491 bytes and the complete Inertia payload from 2,018 to 1,435 bytes. TIN Create returns only NID, date of birth, and occupation: 3 fields, 103 profile JSON bytes, 2,768 complete payload bytes; comparable before values were not measured. Focused isolated verification passed: 3 tests, 24 assertions, zero failures/errors/risky/skipped; exit 0. Owner-marker checks passed. Browser rendering and MySQL behavior were not tested.
+
+Evidence: `docs/evidence/improvements/APP-006/runs/20261216/focused-final/` (raw measurements, isolation verification, PHPUnit output, and exit codes). Historical Task 4.4 evidence is preserved.
+
 ## Sources
 
 - Original reports: docs/SECURITY_REPORT.md, docs/PERFORMANCE_REPORT.md, docs/DATABASE_REPORT.md, docs/CODE_REVIEW_REPORT.md, docs/TESTING_REPORT.md.

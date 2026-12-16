@@ -1,0 +1,27 @@
+{
+    "finding_id": "APP-013",
+    "test": "Tests\\Feature\\Audit\\InertiaProfileValidationTest::test_app_013_missing_nid_error_is_present_in_server_props_but_not_declared_or_rendered_in_vue",
+    "fixture": "One synthetic taxpayer without NID and one synthetic taxpayer with NID.",
+    "expected": "Missing-NID explanation should be surfaced to the taxpayer; valid NID reaches the create form.",
+    "actual": {
+        "missing_nid": {
+            "status": 200,
+            "component": "Dashboard/Taxpayer/Index",
+            "error_prop": "Update your profile first. NID is required for TIN application."
+        },
+        "with_nid": {
+            "status": 200,
+            "component": "Dashboard/Taxpayer/TinApplications/Create"
+        },
+        "vue_declares_error_prop": false,
+        "vue_renders_error_prop": false,
+        "browser_verification": "Not performed; no browser verification was available in this isolated test procedure."
+    },
+    "assertions": [
+        "Server includes the missing-NID error prop.",
+        "Missing-NID route renders dashboard page.",
+        "Dashboard Vue declares/renders no error prop.",
+        "Valid NID renders TIN create page."
+    ],
+    "classification": "Server prop behavior confirmed; user-visible browser rendering not directly verified."
+}

@@ -28,4 +28,17 @@ The index now returns 15 owner-scoped applications per page, selects only fields
 
 The additional SELECT is the owner-wide submitted-existence check; the paginator also performs its count query. This is not an N+1 fix or a query-count reduction. Different-owner rows were excluded, page totals were correct, page 2 links worked, stable ordering was asserted, and `hasSubmitted` remained true with the submitted row outside page one. Single-run durations are noisy and not claimed as a benchmark. Raw measurements: [`APP-007 run evidence`](evidence/improvements/APP-007/runs/20261216/focused-final/APP-007-listing-measurements.json); PHPUnit and isolation evidence are adjacent.
 
-APP-006 and APP-013 remain pending.
+APP-013 remains pending.
+
+## APP-006 — Page-specific taxpayer profile projections
+
+**Status:** Implemented and focused-tested.
+
+The Profile page receives its 15 form fields only; the TIN Create page receives only NID, date of birth, and occupation. Both endpoints keep their existing authenticated owner-scoped profile lookup. Focused isolated SQLite verification passed: **3 tests, 24 assertions, zero failures/errors/risky/skipped; exit 0**.
+
+| Page | Before fields | After fields | Before profile bytes | After profile bytes | Before full payload bytes | After full payload bytes |
+|---|---:|---:|---:|---:|---:|---:|
+| Profile | 34 | 15 | 1,077 | 491 | 2,018 | 1,435 |
+| TIN Create | Not measured | 3 | Not measured | 103 | Not measured | 2,768 |
+
+Synthetic owner and other-taxpayer markers verified that the owner marker is present and the other marker is absent. Profile form fields are preserved; TIN Create retains its three rendered values. Browser rendering was not measured. Raw measurements and PHPUnit/isolation outputs: [`APP-006 focused-final evidence`](evidence/improvements/APP-006/runs/20261216/focused-final/).

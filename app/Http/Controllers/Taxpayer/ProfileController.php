@@ -19,7 +19,11 @@ class ProfileController extends Controller
         );
 
         return Inertia::render('Dashboard/Taxpayer/Profile', [
-            'profile' => $profile
+            'profile' => $profile->only([
+                'first_name', 'last_name', 'father_name', 'mother_name', 'spouse_name',
+                'gender', 'date_of_birth', 'nid', 'tin', 'occupation', 'alt_phone',
+                'present_address_line', 'present_post_code', 'permanent_address_line', 'permanent_post_code',
+            ]),
         ]);
     }
 

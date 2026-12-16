@@ -70,7 +70,7 @@ class TinApplicationController extends Controller
 
         return Inertia::render('Dashboard/Taxpayer/TinApplications/Create', [
             'application' => $application->load('taxpayerProfile'),
-            'profile' => $profile,
+            'profile' => $profile->only(['nid', 'date_of_birth', 'occupation']),
             'user' => $request->user()
         ]);
     }
