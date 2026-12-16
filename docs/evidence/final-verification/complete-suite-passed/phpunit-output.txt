@@ -1,0 +1,55 @@
+PASS: testing process environment
+PASS: SQLite memory and empty URL
+PASS: synthetic key shape
+PASS: task-local temp/storage/views exist
+PASS: config-cache override is nonexistent
+PASS: phpunit XML declares SQLite memory
+PASS: evidence mode matches runner option
+PASS: static default connection is sqlite
+PASS: static sqlite config is memory with no URL
+PHPUnit 11.5.42 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.2.12
+Configuration: C:\Users\97059\AutomataxAudit\phpunit.xml
+
+.S..................F......S..S.............S.......              52 / 52 (100%)
+
+Time: 00:04.205, Memory: 58.00 MB
+
+There was 1 failure:
+
+1) Tests\Feature\Audit\TinLifecycleValidationTest::test_app_001_rejects_duplicate_sequential_submission_and_allows_another_taxpayer
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+-Array &0 []
++Array &0 [
++    0 => 'tin-applications/submissions/198b7331-2196-40d2-a96c-be921607598f/bank_statement-f64a1d1c-18b2-4548-94ba-efcebe291842.pdf',
++    1 => 'tin-applications/submissions/198b7331-2196-40d2-a96c-be921607598f/photo-534a5f4c-7e1f-4e0e-a390-ad1d4bdd4f91.jpg',
++    2 => 'tin-applications/submissions/198b7331-2196-40d2-a96c-be921607598f/utility_bill-d4a93db3-549f-4596-b98c-eb8b0935bf46.pdf',
++    3 => 'tin-applications/submissions/6b7f36d5-16d8-4913-ba04-de5bcbc7e735/bank_statement-4940fb3f-3c59-4679-99a5-1d87d8ec9baf.pdf',
++    4 => 'tin-applications/submissions/6b7f36d5-16d8-4913-ba04-de5bcbc7e735/photo-98fe7b1f-42a0-48a1-b906-f842e500e03f.jpg',
++    5 => 'tin-applications/submissions/6b7f36d5-16d8-4913-ba04-de5bcbc7e735/utility_bill-0fec5379-89e0-4cbe-a366-77f5b70e2552.pdf',
++]
+
+C:\Users\97059\AutomataxAudit\tests\Feature\Audit\TinLifecycleValidationTest.php:42
+
+--
+
+There were 4 skipped tests:
+
+1) Tests\Feature\ApiTokenPermissionsTest::test_api_token_permissions_can_be_updated
+API support is not enabled.
+
+2) Tests\Feature\CreateApiTokenTest::test_api_tokens_can_be_created
+API support is not enabled.
+
+3) Tests\Feature\DeleteApiTokenTest::test_api_tokens_can_be_deleted
+API support is not enabled.
+
+4) Tests\Feature\RegistrationTest::test_registration_screen_cannot_be_rendered_if_support_is_disabled
+Registration support is enabled.
+
+FAILURES!
+Tests: 52, Assertions: 224, Failures: 1, Skipped: 4.

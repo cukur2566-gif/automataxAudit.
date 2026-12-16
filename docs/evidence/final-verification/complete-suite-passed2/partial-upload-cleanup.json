@@ -1,0 +1,9 @@
+{
+    "finding_id": "APP-009",
+    "scenario": "partial-upload-cleanup",
+    "measurements": {
+        "write_attempts": 2,
+        "submitted_rows": 0,
+        "stored_files_after_compensation": 0
+    }
+}

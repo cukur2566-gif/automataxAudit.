@@ -257,7 +257,7 @@ Candidate totals: 8 investigated; 5 confirmed; 2 partially confirmed (APP-004, A
 
 ## Task 5.1 remediation update — APP-009
 
-APP-009 remains **Confirmed, Medium** as the historical finding classification. Task 5.1 implements staging-first uploads, a database-only transaction, request-scoped compensation, and conservative handling of transaction outcomes. Review correction 5.1.1 only treats callback failures as rolled back when Laravel restored both the entry transaction level and PDO transaction state; commit-stage exceptions remain unknown, retain uploads, and advise contacting support before resubmission. A deletion failure can still leave an object and requires operational reconciliation; process-crash recovery and actual MySQL commit ambiguity are not measured. The implementation remains uncommitted.
+APP-009 remains **Confirmed, Medium** as the historical finding classification. Task 5.1 implements staging-first uploads, a database-only transaction, request-scoped compensation, and conservative handling of transaction outcomes. Review correction 5.1.1 only treats callback failures as rolled back when Laravel restored both the entry transaction level and PDO transaction state; commit-stage exceptions remain unknown and retain uploads. A deletion failure can still leave an object and requires operational reconciliation; process-crash recovery and actual MySQL commit ambiguity are not measured. The implementation was committed as `e086ffa`.
 
 Evidence: `docs/evidence/improvements/APP-009/implementation.md`, `before-after.md`, `regression-results.md`, `final-review.md`, and raw/structured runs under `docs/evidence/improvements/APP-009/runs/`. Historical baseline evidence and the original characterization source in commit `88e7c03` remain unchanged. No other finding was implemented.
 
@@ -278,6 +278,10 @@ Evidence: `docs/evidence/improvements/APP-006/runs/20261216/focused-final/` (raw
 APP-013 remains **Confirmed, Low** as historically classified. The taxpayer dashboard now declares and conditionally renders its existing missing-NID `error` prop inside an accessible `role="alert"` region with a profile-update link. Focused isolated verification passed: 3 tests, 26 assertions, zero failures/errors/risky/skipped; exit 0. The missing-NID response remained HTTP 200 / Dashboard with guidance; the valid-NID response remained HTTP 200 / TIN Create. The test verified the Vue source contract, not browser rendering; browser verification remains **Not Measured**.
 
 Evidence: `docs/evidence/improvements/APP-013/runs/20261216/focused/`. The original validation record remains unchanged.
+
+## Final verification
+
+The original non-Audit suite passed (31 tests / 43 assertions) and the complete suite passed (52 tests / 225 assertions); both had zero failures/errors/risky, four existing conditional skips, and exit code 0. The frontend build passed. Final five-skill re-audit and raw evidence are in `docs/evidence/final-verification/`. No MySQL or browser verification is claimed.
 
 ## Sources
 

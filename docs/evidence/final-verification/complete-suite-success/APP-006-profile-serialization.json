@@ -1,0 +1,58 @@
+{
+    "finding_id": "APP-006",
+    "test": "Tests\\Feature\\Audit\\InertiaProfileValidationTest::test_app_006_profile_response_serializes_fields_unused_by_vue_and_is_owner_scoped",
+    "fixture": "Two synthetic taxpayer profiles with distinct marker values and dummy document paths; owner requests own profile page.",
+    "expected": "Returned profile data should be scoped to owner and limited to fields required by the Vue page.",
+    "actual": {
+        "response_status": 200,
+        "component": "Dashboard/Taxpayer/Profile",
+        "returned_profile_keys": [
+            "first_name",
+            "last_name",
+            "father_name",
+            "mother_name",
+            "spouse_name",
+            "gender",
+            "date_of_birth",
+            "nid",
+            "tin",
+            "occupation",
+            "alt_phone",
+            "present_address_line",
+            "present_post_code",
+            "permanent_address_line",
+            "permanent_post_code"
+        ],
+        "required_profile_keys_detected_from_vue": [
+            "first_name",
+            "last_name",
+            "father_name",
+            "mother_name",
+            "spouse_name",
+            "gender",
+            "date_of_birth",
+            "nid",
+            "tin",
+            "occupation",
+            "alt_phone",
+            "present_address_line",
+            "present_post_code",
+            "permanent_address_line",
+            "permanent_post_code"
+        ],
+        "unused_profile_keys": [],
+        "profile_json_bytes": 491,
+        "whole_inertia_payload_bytes": 1438,
+        "owner_marker_present": true,
+        "other_marker_present": false,
+        "profile_owner_id": null,
+        "requesting_owner_id": 1,
+        "other_user_id": 2
+    },
+    "assertions": [
+        "Every Profile form field is present.",
+        "Unneeded fields are absent.",
+        "Owner profile is returned and another profile marker is absent."
+    ],
+    "classification": "Serialization inefficiency confirmed; no cross-user exposure observed."
+}

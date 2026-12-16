@@ -1,0 +1,12 @@
+{
+    "finding_id": "APP-009",
+    "scenario": "different-taxpayers-submit",
+    "measurements": {
+        "first_taxpayer_submitted_rows": 1,
+        "second_taxpayer_submitted_rows": 1,
+        "response_statuses": [
+            302,
+            302
+        ]
+    }
+}

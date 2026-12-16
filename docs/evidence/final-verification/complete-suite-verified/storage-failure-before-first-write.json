@@ -1,0 +1,9 @@
+{
+    "finding_id": "APP-009",
+    "scenario": "storage-failure-before-first-write",
+    "measurements": {
+        "submitted_rows": 0,
+        "persisted_paths": 0,
+        "stored_files": 0
+    }
+}

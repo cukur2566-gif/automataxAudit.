@@ -1,0 +1,8 @@
+{
+    "finding_id": "APP-009",
+    "scenario": "sqlite-number-write-failure",
+    "measurements": {
+        "submitted_rows_after_rollback": 0,
+        "stored_files_after_compensation": 0
+    }
+}

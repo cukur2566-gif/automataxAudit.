@@ -1,0 +1,22 @@
+{
+    "finding_id": "APP-015",
+    "test": "Tests\\Feature\\Audit\\TinLifecycleValidationTest::test_app_015_submission_leaves_a_separate_existing_draft",
+    "fixture": "One synthetic taxpayer with an existing draft; valid application submitted through the normal POST route.",
+    "expected": "Submission consumes or updates its draft if the existing draft represents this submission.",
+    "actual": {
+        "draft_id_before": 1,
+        "draft_status_before": "draft",
+        "count_before": 1,
+        "response_status": 302,
+        "submitted_id": 2,
+        "count_after": 2,
+        "original_draft_id_after": 1,
+        "original_draft_status_after": "draft"
+    },
+    "assertions": [
+        "POST redirects successfully.",
+        "A distinct submitted row is created.",
+        "Original draft remains with status draft."
+    ],
+    "classification": "Runtime behavior confirmed; lifecycle decision is distinct from duplicate submitted-request control."
+}

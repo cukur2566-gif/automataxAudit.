@@ -1,0 +1,9 @@
+{
+    "finding_id": "APP-009",
+    "scenario": "duplicate-submission-rejected",
+    "measurements": {
+        "submitted_rows": 1,
+        "response_status": 302,
+        "new_uploads_after_compensation": 0
+    }
+}

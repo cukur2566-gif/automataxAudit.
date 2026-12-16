@@ -1,0 +1,175 @@
+{
+    "finding_id": "APP-007",
+    "test": "Tests\\Feature\\Audit\\ApplicationListingValidationTest::test_app_007_listing_is_paginated_owner_scoped_and_deterministic_at_10_100_and_500_rows",
+    "fixture": "Deterministic synthetic draft rows for one taxpayer at 10, 100, 500; one additional row for a different taxpayer. Fixture inserts occur before each measured request. Request SQL listener is cleared immediately before each request.",
+    "expected": "The list should be bounded/paginated for growing data; another taxpayer\u2019s rows must remain excluded.",
+    "actual": {
+        "measurements": [
+            {
+                "available_owned_records": 10,
+                "records_returned": 10,
+                "page_two_records_returned": 0,
+                "total_records": 10,
+                "last_page": 1,
+                "records_for_other_taxpayer_returned": 0,
+                "page_one_select_query_count": 3,
+                "queries": [
+                    {
+                        "sql": "select exists(select * from \"tin_applications\" where \"user_id\" = ? and \"status\" = ?) as \"exists\"",
+                        "time_ms": 0.11
+                    },
+                    {
+                        "sql": "select count(*) as aggregate from \"tin_applications\" where \"user_id\" = ?",
+                        "time_ms": 0.04
+                    },
+                    {
+                        "sql": "select \"id\", \"user_id\", \"taxpayer_profile_id\", \"application_number\", \"status\", \"created_at\", \"submitted_at\", \"notes\", \"circle\", \"zone\", \"assessment_year\", \"income\" from \"tin_applications\" where \"user_id\" = ? order by \"created_at\" desc, \"id\" desc limit 15 offset 0",
+                        "time_ms": 0.14
+                    }
+                ],
+                "taxpayer_profile_relation_serialized": false,
+                "has_submitted": true,
+                "first_page_ids": [
+                    10,
+                    9,
+                    8,
+                    7,
+                    6,
+                    5,
+                    4,
+                    3,
+                    2,
+                    1
+                ],
+                "response_payload_bytes": 3958,
+                "request_duration_ms": 57.086
+            },
+            {
+                "available_owned_records": 100,
+                "records_returned": 15,
+                "page_two_records_returned": 15,
+                "total_records": 100,
+                "last_page": 7,
+                "records_for_other_taxpayer_returned": 0,
+                "page_one_select_query_count": 3,
+                "queries": [
+                    {
+                        "sql": "select exists(select * from \"tin_applications\" where \"user_id\" = ? and \"status\" = ?) as \"exists\"",
+                        "time_ms": 0.06
+                    },
+                    {
+                        "sql": "select count(*) as aggregate from \"tin_applications\" where \"user_id\" = ?",
+                        "time_ms": 0.03
+                    },
+                    {
+                        "sql": "select \"id\", \"user_id\", \"taxpayer_profile_id\", \"application_number\", \"status\", \"created_at\", \"submitted_at\", \"notes\", \"circle\", \"zone\", \"assessment_year\", \"income\" from \"tin_applications\" where \"user_id\" = ? order by \"created_at\" desc, \"id\" desc limit 15 offset 0",
+                        "time_ms": 0.13
+                    },
+                    {
+                        "sql": "select exists(select * from \"tin_applications\" where \"user_id\" = ? and \"status\" = ?) as \"exists\"",
+                        "time_ms": 0.08
+                    },
+                    {
+                        "sql": "select count(*) as aggregate from \"tin_applications\" where \"user_id\" = ?",
+                        "time_ms": 0.03
+                    },
+                    {
+                        "sql": "select \"id\", \"user_id\", \"taxpayer_profile_id\", \"application_number\", \"status\", \"created_at\", \"submitted_at\", \"notes\", \"circle\", \"zone\", \"assessment_year\", \"income\" from \"tin_applications\" where \"user_id\" = ? order by \"created_at\" desc, \"id\" desc limit 15 offset 15",
+                        "time_ms": 0.14
+                    }
+                ],
+                "taxpayer_profile_relation_serialized": false,
+                "has_submitted": true,
+                "first_page_ids": [
+                    101,
+                    100,
+                    99,
+                    98,
+                    97,
+                    96,
+                    95,
+                    94,
+                    93,
+                    92,
+                    91,
+                    90,
+                    89,
+                    88,
+                    87
+                ],
+                "response_payload_bytes": 5880,
+                "request_duration_ms": 5.495
+            },
+            {
+                "available_owned_records": 500,
+                "records_returned": 15,
+                "page_two_records_returned": 15,
+                "total_records": 500,
+                "last_page": 34,
+                "records_for_other_taxpayer_returned": 0,
+                "page_one_select_query_count": 3,
+                "queries": [
+                    {
+                        "sql": "select exists(select * from \"tin_applications\" where \"user_id\" = ? and \"status\" = ?) as \"exists\"",
+                        "time_ms": 0.06
+                    },
+                    {
+                        "sql": "select count(*) as aggregate from \"tin_applications\" where \"user_id\" = ?",
+                        "time_ms": 0.04
+                    },
+                    {
+                        "sql": "select \"id\", \"user_id\", \"taxpayer_profile_id\", \"application_number\", \"status\", \"created_at\", \"submitted_at\", \"notes\", \"circle\", \"zone\", \"assessment_year\", \"income\" from \"tin_applications\" where \"user_id\" = ? order by \"created_at\" desc, \"id\" desc limit 15 offset 0",
+                        "time_ms": 0.35
+                    },
+                    {
+                        "sql": "select exists(select * from \"tin_applications\" where \"user_id\" = ? and \"status\" = ?) as \"exists\"",
+                        "time_ms": 0.07
+                    },
+                    {
+                        "sql": "select count(*) as aggregate from \"tin_applications\" where \"user_id\" = ?",
+                        "time_ms": 0.04
+                    },
+                    {
+                        "sql": "select \"id\", \"user_id\", \"taxpayer_profile_id\", \"application_number\", \"status\", \"created_at\", \"submitted_at\", \"notes\", \"circle\", \"zone\", \"assessment_year\", \"income\" from \"tin_applications\" where \"user_id\" = ? order by \"created_at\" desc, \"id\" desc limit 15 offset 15",
+                        "time_ms": 0.36
+                    }
+                ],
+                "taxpayer_profile_relation_serialized": false,
+                "has_submitted": true,
+                "first_page_ids": [
+                    501,
+                    500,
+                    499,
+                    498,
+                    497,
+                    496,
+                    495,
+                    494,
+                    493,
+                    492,
+                    491,
+                    490,
+                    489,
+                    488,
+                    487
+                ],
+                "response_payload_bytes": 6460,
+                "request_duration_ms": 5.894
+            }
+        ],
+        "other_taxpayer_available_records": 1
+    },
+    "assertions": [
+        "At most 15 records per page.",
+        "Correct pagination totals and reachable links.",
+        "Other taxpayer is excluded.",
+        "Stable created_at/id descending order.",
+        "Owner-wide hasSubmitted remains correct.",
+        "Unused profile relation is absent."
+    ],
+    "limitations": [
+        "Request duration is a single in-process observation and is noisy; use as a before/after comparison only in the same runtime.",
+        "Memory not measured.",
+        "Constant query count does not demonstrate N+1."
+    ]
+}

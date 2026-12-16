@@ -1,0 +1,25 @@
+{
+    "finding_id": "APP-010",
+    "test": "Tests\\Feature\\Audit\\TinLifecycleValidationTest::test_app_010_get_create_persists_one_draft_and_repeated_get_is_idempotent_in_count",
+    "fixture": "Synthetic taxpayer with NID and no applications.",
+    "expected": "GET create should not mutate persistent state unless draft creation is an intentional product decision.",
+    "actual": {
+        "first_status": 200,
+        "first_component": "Dashboard/Taxpayer/TinApplications/Create",
+        "second_status": 200,
+        "count_before": 0,
+        "count_after_first_get": 1,
+        "count_after_second_get": 1,
+        "row": {
+            "id": 1,
+            "user_id": 1,
+            "status": "draft",
+            "application_number": "DRAFT-1-1797423641"
+        }
+    },
+    "assertions": [
+        "First GET creates a draft.",
+        "Repeated GET does not create a second draft."
+    ],
+    "classification": "Runtime behavior confirmed; product intent for explicit draft creation remains a decision."
+}

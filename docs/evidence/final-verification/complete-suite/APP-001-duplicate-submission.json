@@ -1,0 +1,29 @@
+{
+    "finding_id": "APP-001",
+    "test": "Tests\\Feature\\Audit\\TinLifecycleValidationTest::test_app_001_accepts_two_sequential_submissions_for_one_taxpayer",
+    "fixture": "Two synthetic taxpayers with valid NIDs; two sequential valid POST submissions by owner, then one by a different taxpayer.",
+    "expected": "At most one submitted application for each taxpayer.",
+    "actual": {
+        "first_status": 302,
+        "second_status": 302,
+        "other_taxpayer_status": 302,
+        "count_before": 0,
+        "count_after_first": 1,
+        "count_after_second": 1,
+        "owner_rows": [
+            {
+                "id": 1,
+                "user_id": 1,
+                "status": "submitted",
+                "application_number": "TIN-2026-000001"
+            }
+        ],
+        "other_rows": 1
+    },
+    "assertions": [
+        "Both valid submissions redirect successfully.",
+        "Owner has two submitted rows after two sequential requests.",
+        "Different taxpayer has one submitted row."
+    ],
+    "classification": "Characterization: expected invariant violated by application behavior."
+}

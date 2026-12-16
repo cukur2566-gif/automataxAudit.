@@ -1,0 +1,19 @@
+{
+    "finding_id": "APP-006",
+    "test": "Tests\\Feature\\Audit\\InertiaProfileValidationTest::test_app_006_tin_create_profile_projection_keeps_only_consumed_fields",
+    "actual": {
+        "response_status": 200,
+        "component": "Dashboard/Taxpayer/TinApplications/Create",
+        "profile_keys": [
+            "nid",
+            "date_of_birth",
+            "occupation"
+        ],
+        "profile_field_count": 3,
+        "profile_json_bytes": 103,
+        "whole_inertia_payload_bytes": 2742,
+        "owner_marker_present": true,
+        "other_marker_present": false
+    },
+    "browser_verification": "Not performed."
+}

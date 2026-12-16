@@ -156,3 +156,7 @@ All measurements are **Not Measured**. For each issue, the baseline test must be
 ## APP-013 implementation update
 
 The approved APP-013 fix adds the existing missing-NID message to the taxpayer dashboard in an accessible alert with a link to the named taxpayer profile route. Focused isolated PHPUnit verification passed (3 tests, 26 assertions; exit 0); the NID-present request still returns the TIN Create component. The test checks source-level alert/link structure and server props. Browser-visible rendering remains **Not Measured**. See `docs/evidence/improvements/APP-013/runs/20261216/focused/`.
+
+## Final verification (2026-12-16)
+
+Final isolated SQLite verification: original Unit/Feature suite excluding Audit tests passed (31 tests, 43 assertions, 0 failures/errors/risky, 4 conditional skips; exit 0). Complete active suite passed (52 tests, 225 assertions, 0 failures/errors/risky, 4 conditional skips; exit 0). The complete run includes corrected APP-001 duplicate-submission regression expectations. `npm.cmd run build` succeeded (Vite 7.1.10; 1,832 modules). See `docs/evidence/final-verification/` for raw outputs, exact exits, environment checks, and the five-skill re-audit. No MySQL or browser verification was performed. The isolated runner confirmed `.env` unchanged and removed its task-local files. Build regenerated the previously modified manifest; that generated change remains uncommitted.
