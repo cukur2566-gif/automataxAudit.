@@ -1,0 +1,10 @@
+{
+    "finding_id": "APP-009",
+    "scenario": "optional-upload-omitted",
+    "measurements": {
+        "submitted_rows": 1,
+        "persisted_required_paths": 3,
+        "other_document_path_present": false,
+        "stored_files": 3
+    }
+}

@@ -6,9 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Models\TinApplication;
 use App\Models\TaxpayerProfile;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
+use Symfony\Component\HttpKernel\Exception\HttpException;
+use Throwable;
 
 class TinApplicationController extends Controller
 {
@@ -101,31 +106,174 @@ class TinApplicationController extends Controller
             'other_documents' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,doc,docx', 'max:5120'],
         ]);
 
-        $application = new TinApplication();
-        $application->user_id = $request->user()->id;
-        $application->taxpayer_profile_id = $profile->id;
-        $application->status = 'submitted';
-        $application->submitted_at = now();
+        $fileInputs = ['photo', 'bank_statement', 'utility_bill', 'other_documents'];
+        $correlationId = (string) Str::uuid();
+        $disk = Storage::disk('public');
+        $intendedPaths = [];
+        $attemptedPaths = [];
+        $storedPaths = [];
 
-        // Generate application number
-        $application->save(); // Save first to get ID
-        $application->application_number = $application->generateApplicationNumber();
-        $application->save();
+        foreach ($fileInputs as $input) {
+            if (! $request->hasFile($input)) {
+                continue;
+            }
 
-        // Handle file uploads
-        $files = ['photo', 'bank_statement', 'utility_bill', 'other_documents'];
-        foreach ($files as $file) {
-            if ($request->hasFile($file)) {
-                $path = $request->file($file)->store("tin-applications/{$application->id}", 'public');
-                $column = $file . '_path';
-                $application->$column = $path;
+            $upload = $request->file($input);
+            $extension = $upload->guessExtension() ?: 'bin';
+            $path = "tin-applications/submissions/{$correlationId}/{$input}-".Str::uuid().".{$extension}";
+            $intendedPaths[$input] = $path;
+        }
+
+        try {
+            foreach ($intendedPaths as $input => $path) {
+                // The request UUID and random file name prevent collisions with committed uploads.
+                if ($disk->exists($path)) {
+                    throw new \RuntimeException('Unique upload path collision.');
+                }
+
+                $attemptedPaths[] = $path;
+                $storedPath = $request->file($input)->storeAs(
+                    dirname($path),
+                    basename($path),
+                    'public'
+                );
+
+                if (! is_string($storedPath) || trim($storedPath) === '' || $storedPath !== $path) {
+                    throw new \RuntimeException('Document storage did not confirm the write.');
+                }
+
+                $storedPaths[$input] = $storedPath;
+            }
+        } catch (Throwable $exception) {
+            $cleanupSucceeded = $this->cleanupSubmissionUploads($disk, $attemptedPaths, $correlationId, 'storage');
+            Log::error('TIN submission document storage failed.', [
+                'stage' => 'storage',
+                'correlation_id' => $correlationId,
+                'exception_class' => $exception::class,
+                'cleanup_succeeded' => $cleanupSucceeded,
+            ]);
+
+            throw new HttpException(500, 'Your application could not be submitted. Please try again.');
+        }
+
+        $connection = DB::connection();
+        $transactionLevel = $connection->transactionLevel();
+        $pdoWasInTransaction = $connection->getPdo()->inTransaction();
+        $transactionCallbackCompleted = false;
+
+        try {
+            DB::transaction(function () use ($request, $profile, $data, $fileInputs, $storedPaths, &$transactionCallbackCompleted): void {
+                foreach ($fileInputs as $input) {
+                    unset($data[$input]);
+                }
+
+                $application = new TinApplication();
+                $application->fill($data);
+                $application->user_id = $request->user()->id;
+                $application->taxpayer_profile_id = $profile->id;
+                $application->status = 'submitted';
+                $application->submitted_at = now();
+
+                foreach ($storedPaths as $input => $path) {
+                    $application->{$input.'_path'} = $path;
+                }
+
+                // Insert all submitted data and paths in the transaction, then set the ID-based number.
+                $application->application_number = null;
+                if (! $application->save()) {
+                    throw new \RuntimeException('Application persistence was not completed.');
+                }
+
+                $application->application_number = $application->generateApplicationNumber();
+                if (! $application->save()) {
+                    throw new \RuntimeException('Application number persistence was not completed.');
+                }
+
+                $transactionCallbackCompleted = true;
+            }, attempts: 1);
+        } catch (Throwable $exception) {
+            try {
+                $outcome = $this->submissionTransactionOutcome(
+                    $connection,
+                    $transactionLevel,
+                    $pdoWasInTransaction,
+                    $transactionCallbackCompleted,
+                );
+            } catch (Throwable) {
+                $outcome = 'unknown';
+            }
+
+            if ($outcome === 'rolled_back') {
+                $cleanupSucceeded = $this->cleanupSubmissionUploads($disk, $attemptedPaths, $correlationId, 'database');
+            } else {
+                // The transaction boundary is unresolved; retain files to avoid breaking a possible commit.
+                $cleanupSucceeded = null;
+            }
+
+            Log::error('TIN submission database persistence did not complete normally.', [
+                'stage' => 'database',
+                'correlation_id' => $correlationId,
+                'exception_class' => $exception::class,
+                'outcome' => $outcome,
+                'cleanup_succeeded' => $cleanupSucceeded,
+            ]);
+
+            $message = $outcome === 'rolled_back'
+                ? 'Your application could not be submitted. Please try again.'
+                : 'We could not confirm whether your application was submitted. Contact support before submitting again.';
+
+            throw new HttpException(500, $message);
+        }
+
+        return redirect()->route('taxpayer.tin-applications.index')->with('success', 'TIN application submitted successfully.');
+    }
+
+    /**
+     * Remove only paths attempted by this request and report failures without document data.
+     *
+     * @param  array<int, string>  $paths
+     */
+    private function cleanupSubmissionUploads($disk, array $paths, string $correlationId, string $stage): bool
+    {
+        $failedPaths = [];
+
+        foreach (array_unique($paths) as $path) {
+            try {
+                if (! $disk->delete($path)) {
+                    $failedPaths[] = ['path' => $path, 'exception_class' => null];
+                }
+            } catch (Throwable $exception) {
+                $failedPaths[] = ['path' => $path, 'exception_class' => $exception::class];
             }
         }
 
-        $application->fill($data);
-        $application->save();
+        if ($failedPaths !== []) {
+            Log::error('TIN submission upload compensation failed.', [
+                'stage' => $stage,
+                'correlation_id' => $correlationId,
+                'cleanup_failures' => count($failedPaths),
+                'cleanup_exception_classes' => array_values(array_filter(array_column($failedPaths, 'exception_class'))),
+            ]);
 
-        return redirect()->route('taxpayer.tin-applications.index')->with('success', 'TIN application submitted successfully.');
+            return false;
+        }
+
+        return true;
+    }
+
+    /** Determine whether Laravel confirmed rollback or left the outcome ambiguous. */
+    private function submissionTransactionOutcome($connection, int $transactionLevel, bool $pdoWasInTransaction, bool $transactionCallbackCompleted): string
+    {
+        // A completed callback followed by an exception is a commit-stage ambiguity.
+        if ($transactionCallbackCompleted
+            || $connection->transactionLevel() !== $transactionLevel
+            || $connection->getPdo()->inTransaction() !== $pdoWasInTransaction) {
+            return 'unknown';
+        }
+
+        // Laravel completed the rollback path and restored both transaction
+        // boundaries. A row lookup cannot strengthen this evidence.
+        return 'rolled_back';
     }
 
     /**

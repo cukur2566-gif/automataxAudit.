@@ -1,0 +1,10 @@
+{
+    "finding_id": "APP-009",
+    "scenario": "sqlite-write-failure",
+    "measurements": {
+        "submitted_rows": 0,
+        "persisted_paths": 0,
+        "stored_files_after_compensation": 1,
+        "unrelated_file_preserved": true
+    }
+}

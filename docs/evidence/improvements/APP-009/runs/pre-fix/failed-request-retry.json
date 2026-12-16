@@ -1,0 +1,11 @@
+{
+    "finding_id": "APP-009",
+    "scenario": "failed-request-retry",
+    "measurements": {
+        "rows_after_first_failure": 1,
+        "files_after_first_failure": 0,
+        "rows_after_retry": 2,
+        "persisted_required_paths_after_retry": 0,
+        "stored_files_after_retry": 3
+    }
+}

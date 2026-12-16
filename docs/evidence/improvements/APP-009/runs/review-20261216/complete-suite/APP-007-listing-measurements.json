@@ -1,0 +1,78 @@
+{
+    "finding_id": "APP-007",
+    "test": "Tests\\Feature\\Audit\\ApplicationListingValidationTest::test_app_007_unbounded_listing_returns_10_100_and_500_owned_rows",
+    "fixture": "Deterministic synthetic draft rows for one taxpayer at 10, 100, 500; one additional row for a different taxpayer. Fixture inserts occur before each measured request. Request SQL listener is cleared immediately before each request.",
+    "expected": "The list should be bounded/paginated for growing data; another taxpayer\u2019s rows must remain excluded.",
+    "actual": {
+        "measurements": [
+            {
+                "available_owned_records": 10,
+                "records_returned": 10,
+                "records_for_other_taxpayer_returned": 0,
+                "select_query_count": 2,
+                "queries": [
+                    {
+                        "sql": "select * from \"tin_applications\" where \"user_id\" = ? order by \"created_at\" desc",
+                        "time_ms": 0.16
+                    },
+                    {
+                        "sql": "select * from \"taxpayer_profiles\" where \"taxpayer_profiles\".\"id\" in (1)",
+                        "time_ms": 0.25
+                    }
+                ],
+                "taxpayer_profile_relation_serialized": true,
+                "response_payload_bytes": 17783,
+                "request_duration_ms": 335
+            },
+            {
+                "available_owned_records": 100,
+                "records_returned": 100,
+                "records_for_other_taxpayer_returned": 0,
+                "select_query_count": 2,
+                "queries": [
+                    {
+                        "sql": "select * from \"tin_applications\" where \"user_id\" = ? order by \"created_at\" desc",
+                        "time_ms": 0.46
+                    },
+                    {
+                        "sql": "select * from \"taxpayer_profiles\" where \"taxpayer_profiles\".\"id\" in (1)",
+                        "time_ms": 0.18
+                    }
+                ],
+                "taxpayer_profile_relation_serialized": true,
+                "response_payload_bytes": 169076,
+                "request_duration_ms": 78.128
+            },
+            {
+                "available_owned_records": 500,
+                "records_returned": 500,
+                "records_for_other_taxpayer_returned": 0,
+                "select_query_count": 2,
+                "queries": [
+                    {
+                        "sql": "select * from \"tin_applications\" where \"user_id\" = ? order by \"created_at\" desc",
+                        "time_ms": 2.32
+                    },
+                    {
+                        "sql": "select * from \"taxpayer_profiles\" where \"taxpayer_profiles\".\"id\" in (1)",
+                        "time_ms": 0.13
+                    }
+                ],
+                "taxpayer_profile_relation_serialized": true,
+                "response_payload_bytes": 842276,
+                "request_duration_ms": 295.837
+            }
+        ],
+        "other_taxpayer_available_records": 1
+    },
+    "assertions": [
+        "Every owned row is returned at each size.",
+        "Other taxpayer row is excluded.",
+        "Profile relation is serialized although Vue index does not consume it."
+    ],
+    "limitations": [
+        "Request duration is a single in-process observation and is noisy; use as a before/after comparison only in the same runtime.",
+        "Memory not measured.",
+        "Constant query count does not demonstrate N+1."
+    ]
+}

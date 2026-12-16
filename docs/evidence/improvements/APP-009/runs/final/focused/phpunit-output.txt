@@ -1,0 +1,19 @@
+PASS: testing process environment
+PASS: SQLite memory and empty URL
+PASS: synthetic key shape
+PASS: task-local temp/storage/views exist
+PASS: config-cache override is nonexistent
+PASS: phpunit XML declares SQLite memory
+PASS: structured evidence directory exists
+PASS: static default connection is sqlite
+PASS: static sqlite config is memory with no URL
+PHPUnit 11.5.42 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.2.12
+Configuration: C:\Users\97059\AutomataxAudit\phpunit.xml
+
+..........                                                        10 / 10 (100%)
+
+Time: 00:03.221, Memory: 50.00 MB
+
+OK (10 tests, 64 assertions)

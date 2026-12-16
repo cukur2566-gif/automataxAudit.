@@ -255,6 +255,12 @@ Candidate totals: 8 investigated; 5 confirmed; 2 partially confirmed (APP-004, A
 - Early run outputs under `docs/evidence/validation/runs/` include setup errors (missing GD, then temp/view-path setup, then Inertia asset-version header) and are preserved but excluded from application results. An earlier APP-009 Eloquent-event experiment is superseded; the confirmed DB failure evidence is the later SQLite trigger test.
 - Temporary `.env.testing`, guards, storage, and cache path were removed. Original `.env` was not changed. No baseline file was overwritten.
 
+## Task 5.1 remediation update — APP-009
+
+APP-009 remains **Confirmed, Medium** as the historical finding classification. Task 5.1 implements staging-first uploads, a database-only transaction, request-scoped compensation, and conservative handling of transaction outcomes. Review correction 5.1.1 only treats callback failures as rolled back when Laravel restored both the entry transaction level and PDO transaction state; commit-stage exceptions remain unknown, retain uploads, and advise contacting support before resubmission. A deletion failure can still leave an object and requires operational reconciliation; process-crash recovery and actual MySQL commit ambiguity are not measured. The implementation remains uncommitted.
+
+Evidence: `docs/evidence/improvements/APP-009/implementation.md`, `before-after.md`, `regression-results.md`, `final-review.md`, and raw/structured runs under `docs/evidence/improvements/APP-009/runs/`. Historical baseline evidence and the original characterization source in commit `88e7c03` remain unchanged. No other finding was implemented.
+
 ## Sources
 
 - Original reports: docs/SECURITY_REPORT.md, docs/PERFORMANCE_REPORT.md, docs/DATABASE_REPORT.md, docs/CODE_REVIEW_REPORT.md, docs/TESTING_REPORT.md.

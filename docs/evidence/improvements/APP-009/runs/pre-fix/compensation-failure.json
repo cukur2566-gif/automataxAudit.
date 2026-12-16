@@ -1,0 +1,9 @@
+{
+    "finding_id": "APP-009",
+    "scenario": "compensation-failure",
+    "measurements": {
+        "submitted_rows": 1,
+        "stored_files_after_failed_compensation": 1,
+        "response_status": 500
+    }
+}

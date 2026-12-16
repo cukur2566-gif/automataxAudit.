@@ -1,0 +1,68 @@
+PASS: testing process environment
+PASS: SQLite memory and empty URL
+PASS: synthetic key shape
+PASS: task-local temp/storage/views exist
+PASS: config-cache override is nonexistent
+PASS: phpunit XML declares SQLite memory
+PASS: structured evidence directory exists
+PASS: static default connection is sqlite
+PASS: static sqlite config is memory with no URL
+PHPUnit 11.5.42 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.2.12
+Configuration: C:\Users\97059\AutomataxAudit\phpunit.xml
+
+FFFFFF..FF                                                        10 / 10 (100%)
+
+Time: 00:03.045, Memory: 50.00 MB
+
+There were 8 failures:
+
+1) Tests\Feature\Audit\SubmissionConsistencyValidationTest::test_successful_submission_persists_all_paths_and_files
+Failed asserting that 'tin-applications/1/FMnfZGTUaPfbGx549SIVHDLbjahajH1JHHU3XZ72.jpg' starts with "tin-applications/submissions/".
+
+C:\Users\97059\AutomataxAudit\tests\Feature\Audit\SubmissionConsistencyValidationTest.php:42
+
+2) Tests\Feature\Audit\SubmissionConsistencyValidationTest::test_storage_exception_before_first_upload_leaves_no_row_or_file
+Failed asserting that 1 is identical to 0.
+
+C:\Users\97059\AutomataxAudit\tests\Feature\Audit\SubmissionConsistencyValidationTest.php:66
+
+3) Tests\Feature\Audit\SubmissionConsistencyValidationTest::test_storage_exception_after_partial_upload_cleans_all_attempted_paths
+Failed asserting that 1 is identical to 0.
+
+C:\Users\97059\AutomataxAudit\tests\Feature\Audit\SubmissionConsistencyValidationTest.php:97
+
+4) Tests\Feature\Audit\SubmissionConsistencyValidationTest::test_false_storage_return_is_a_failure_and_partial_object_is_removed
+Expected response status code [500] but received 302.
+Failed asserting that 302 is identical to 500.
+
+C:\Users\97059\AutomataxAudit\vendor\laravel\framework\src\Illuminate\Testing\TestResponseAssert.php:45
+C:\Users\97059\AutomataxAudit\vendor\laravel\framework\src\Illuminate\Testing\TestResponse.php:174
+C:\Users\97059\AutomataxAudit\tests\Feature\Audit\SubmissionConsistencyValidationTest.php:115
+
+5) Tests\Feature\Audit\SubmissionConsistencyValidationTest::test_sqlite_write_failure_rolls_back_row_cleans_uploads_and_preserves_unrelated_files
+Expected response status code [500] but received 302.
+Failed asserting that 302 is identical to 500.
+
+C:\Users\97059\AutomataxAudit\vendor\laravel\framework\src\Illuminate\Testing\TestResponseAssert.php:45
+C:\Users\97059\AutomataxAudit\vendor\laravel\framework\src\Illuminate\Testing\TestResponse.php:174
+C:\Users\97059\AutomataxAudit\tests\Feature\Audit\SubmissionConsistencyValidationTest.php:136
+
+6) Tests\Feature\Audit\SubmissionConsistencyValidationTest::test_sqlite_failure_after_insert_rolls_back_row_and_uploaded_paths
+Failed asserting that 1 is identical to 0.
+
+C:\Users\97059\AutomataxAudit\tests\Feature\Audit\SubmissionConsistencyValidationTest.php:165
+
+7) Tests\Feature\Audit\SubmissionConsistencyValidationTest::test_compensation_failure_is_logged_safely_and_never_returns_success
+Failed asserting that 1 is identical to 0.
+
+C:\Users\97059\AutomataxAudit\tests\Feature\Audit\SubmissionConsistencyValidationTest.php:238
+
+8) Tests\Feature\Audit\SubmissionConsistencyValidationTest::test_failed_request_can_be_retried_without_stale_rows_or_files
+Failed asserting that 1 is identical to 0.
+
+C:\Users\97059\AutomataxAudit\tests\Feature\Audit\SubmissionConsistencyValidationTest.php:288
+
+FAILURES!
+Tests: 10, Assertions: 40, Failures: 8.

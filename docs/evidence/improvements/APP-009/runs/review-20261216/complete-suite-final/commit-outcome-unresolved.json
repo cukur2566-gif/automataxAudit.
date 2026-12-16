@@ -1,0 +1,10 @@
+{
+    "finding_id": "APP-009",
+    "scenario": "commit-outcome-unresolved",
+    "measurements": {
+        "response_status": 500,
+        "row_visible_inside_refresh_database_transaction": true,
+        "files_retained": 3,
+        "commit_ambiguity": "simulated post-savepoint event failure; not a MySQL commit ambiguity reproduction"
+    }
+}

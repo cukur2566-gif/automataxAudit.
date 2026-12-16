@@ -1,0 +1,9 @@
+{
+    "finding_id": "APP-009",
+    "scenario": "successful-submission",
+    "measurements": {
+        "submitted_rows": 1,
+        "persisted_required_paths": 3,
+        "stored_files": 3
+    }
+}
